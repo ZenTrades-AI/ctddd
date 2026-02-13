@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Map App</title>
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" type="image/x-icon">
+    <link rel="stylesheet" href="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+    <link href='https://unpkg.com/boxicons@2.0.7/css/boxicons.min.css' rel='stylesheet'>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #000;
+            color: #000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 70px;
+            background: #000;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, .2);
+            z-index: 99999999;
+        }
+
+        nav .navbar {
+            height: 100%;
+            max-width: 1250px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: auto;
+            padding: 0 50px;
+        }
+
+        .navbar .logo a {
+            font-size: 30px;
+            color: #fff;
+            text-decoration: none;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+        }
+
+        .navbar .logo img {
+            height: 50px;
+            margin-right: 10px;
+        }
+
+        nav .navbar .nav-links {
+            line-height: 70px;
+            height: 100%;
+        }
+
+        nav .navbar .links {
+            display: flex;
+        }
+
+        nav .navbar .links li {
+            position: relative;
+            display: flex;
+            align-items: center;
+            list-style: none;
+            padding: 0 14px;
+        }
+
+        nav .navbar .links li a {
+            height: 100%;
+            text-decoration: none;
+            white-space: nowrap;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .links li:hover .htmlcss-arrow,
+        .links li:hover .js-arrow {
+            transform: rotate(180deg);
+        }
+
+        nav .navbar .links li .arrow {
+            height: 100%;
+            width: 22px;
+            line-height: 70px;
+            text-align: center;
+            display: inline-block;
+            color: #fff;
+            transition: all .3s ease;
+        }
+
+        nav .navbar .links li .sub-menu {
+            position: absolute;
+            top: 70px;
+            left: -500px;
+            line-height: 20px;
+            background: #000;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, .2);
+            border-radius: 0 0 4px 4px;
+            display: none;
+            z-index: 2;
+            width: 1200px;
+        }
+
+        nav .navbar .links li:hover .htmlCss-sub-menu,
+        nav .navbar .links li:hover .js-sub-menu {
+            display: block;
+        }
+
+        .navbar .links li .sub-menu li {
+            padding: 0 22px;
+            border-bottom: 1px solid rgba(255, 255, 255, .1);
+        }
+
+        .navbar .links li .sub-menu a {
+            color: #fff;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .navbar .links li .sub-menu .more-arrow {
+            line-height: 40px;
+        }
+
+        .navbar .links li .sub-menu .more-sub-menu {
+            position: absolute;
+            top: 0;
+            left: 100%;
+            border-radius: 0 4px 4px 4px;
+            z-index: 1;
+            display: none;
+        }
+
+        .links li .sub-menu .more:hover .more-sub-menu {
+            display: block;
+        }
+
+        .navbar .search-box {
+            position: relative;
+            height: 40px;
+            width: auto;
+        }
+
+        .navbar .search-box i {
+            display: none;
+        }
+
+        .navbar .search-box .book-demo-btn {
+            background-color: #ee5566;
+            color: #fff;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color .3s;
+        }
+
+        .book-demo-btn {
+            background-color: #ee5566;
+            color: #fff;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color .3s;
+        }
+
+        .navbar .search-box .book-demo-btn:hover {
+            background-color: #d7444a;
+        }
+
+        .navbar .search-box .input-box {
+            display: none;
+        }
+
+        .navbar .nav-links .sidebar-logo {
+            display: none;
+        }
+
+        .navbar .bx-menu {
+            display: none;
+            cursor: pointer;
+        }
+
+        .tomake {
+            display: flex;
+            flex-direction: row;
+        }
+
+        .marker {
+            background-size: cover;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid black;
+        }
+
+
+        @media (max-width: 920px) {
+            nav .navbar {
+                max-width: 100%;
+                padding: 0 25px;
+            }
+
+            nav .navbar .logo a {
+                font-size: 27px;
+            }
+
+            nav .navbar .links li {
+                padding: 0 10px;
+                white-space: nowrap;
+            }
+
+            nav .navbar .links li a {
+                font-size: 15px;
+            }
+        }
+
+        @media (max-width: 800px) {
+            nav {
+                position: relative;
+            }
+
+            .navbar .bx-menu {
+                display: block;
+            }
+
+            nav .navbar .nav-links {
+                position: fixed;
+                top: 0;
+                left: -100%;
+                display: block;
+                max-width: 270px;
+                width: 100%;
+                background: #000;
+                line-height: 40px;
+                padding: 20px;
+                box-shadow: 0 5px 10px rgba(0, 0, 0, .2);
+                transition: all .5s ease;
+                z-index: 1000;
+            }
+
+            .navbar .nav-links .sidebar-logo {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+            }
+
+            .sidebar-logo .logo-name {
+                font-size: 25px;
+                color: #fff;
+            }
+
+            .sidebar-logo i,
+            .navbar .bx-menu {
+                font-size: 25px;
+                color: #fff;
+            }
+
+            nav .navbar .links {
+                display: block;
+                margin-top: 20px;
+            }
+
+            nav .navbar .links li .arrow {
+                line-height: 40px;
+            }
+
+            nav .navbar .links li {
+                display: block;
+            }
+
+            nav .navbar .links li .sub-menu {
+                position: relative;
+                top: 0;
+                box-shadow: none;
+                display: none;
+                width: 150px;
+                left: 0;
+            }
+
+            .tomake {
+                flex-direction: column;
+            }
+
+            nav .navbar .links li .sub-menu li {
+                border-bottom: none;
+            }
+
+            .navbar .links li .sub-menu .more-sub-menu {
+                display: none;
+                position: relative;
+                left: 0;
+            }
+
+            .links li .sub-menu .more:hover .more-sub-menu {
+                display: none;
+            }
+
+            nav .navbar .links li:hover .htmlCss-sub-menu,
+            nav .navbar .links li:hover .js-sub-menu {
+                display: none;
+            }
+
+            .navbar .nav-links.show1 .links .htmlCss-sub-menu,
+            .navbar .nav-links.show3 .links .js-sub-menu,
+            .navbar .nav-links.show2 .links .more .more-sub-menu {
+                display: block;
+            }
+
+            .navbar .nav-links.show1 .links .htmlcss-arrow,
+            .navbar .nav-links.show3 .links .js-arrow {
+                transform: rotate(180deg);
+            }
+
+            .navbar .nav-links.show2 .links .more-arrow {
+                transform: rotate(90deg);
+            }
+
+            .navbar .links li .arrow,
+            .navbar .links li .sub-menu p {
+                display: none;
+            }
+
+            .navbar .links li .sub-menu .horizontal-group .icon img {
+                display: none;
+            }
+        }
+
+        @media (max-width: 370px) {
+            nav .navbar .nav-links {
+                max-width: 100%;
+            }
+        }
+
+        @media (min-width: 801px) {
+            .navbar .links li .sub-menu {
+                display: flex;
+                flex-direction: row;
+                justify-content: space-between;
+                width: auto;
+                max-width: 1400px;
+                background: #222;
+                padding: 20px;
+                border-radius: 0 0 10px 10px;
+                box-shadow: 0 4px 8px rgba(0, 0, 0, .5);
+            }
+
+            .navbar .links li .sub-menu li {
+                padding: 10px;
+                border-bottom: none;
+            }
+
+            .navbar .links li .sub-menu .vertical-section {
+                display: flex;
+                flex-direction: column;
+                width: 33%;
+                padding: 10px;
+            }
+
+            .navbar .links li .sub-menu .horizontal-group {
+                display: flex;
+                flex-direction: row;
+                align-items: center;
+                margin-bottom: 20px;
+                background-color: #222;
+                padding: 10px;
+                border-radius: 10px;
+                transition: transform .3s, border .3s;
+            }
+
+            .navbar .links li .sub-menu .horizontal-group:hover {
+                transform: scale(1.05);
+                border: 2px solid #ee5566;
+            }
+
+            .navbar .links li .sub-menu .horizontal-group .icon img {
+                height: 30px;
+                margin-right: 10px;
+            }
+
+            .navbar .links li .sub-menu a {
+                color: #fff;
+                text-decoration: none;
+            }
+
+            .navbar .links li .sub-menu a:hover {
+                color: #ee5566;
+            }
+
+            .navbar .links li .arrow {
+                display: none;
+            }
+        }
+
+        footer {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            padding: 20px;
+            background-color: #000;
+            border-radius: 15px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, .5);
+            margin-top: 20px;
+        }
+
+        .contact-info {
+            width: 250px;
+            height: 400px;
+            padding: 40px 20px;
+            background: #b5b3b394;
+            border-radius: 15px;
+            backdrop-filter: blur(15px);
+            box-shadow: -1px 0px 23px 9px rgba(0, 0, 0, .57);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .contact-item {
+            margin-bottom: 30px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .contact-item h4 {
+            margin: 10px 0;
+            font-size: 22px;
+            color: #fff;
+            font-weight: 100;
+            position: relative;
+        }
+
+        .contact-item p {
+            margin: 0;
+            font-size: 15px;
+            color: #fff;
+            font-weight: 100;
+        }
+
+        .recognition {
+            margin: 30px 0;
+            font-size: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .recognition .stars {
+            color: #f5c518;
+            font-size: 22px;
+            margin: 10px 0;
+        }
+
+        .logo {
+            margin-top: 30px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .logo img {
+            width: 150px;
+        }
+
+        hr {
+            border: none;
+            border-top: 1px solid #fff;
+            margin: 10px 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .line {
+            width: 50%;
+            height: 1px;
+            background: #fff;
+            margin: 10px auto;
+        }
+
+        .footer-column {
+            flex: 1;
+            min-width: 200px;
+            margin: 0 20px;
+        }
+
+        .footer-column h3 {
+            border-bottom: 1px solid #fff;
+            padding-bottom: 10px;
+            margin: 20px 0;
+            font-size: 38px;
+            color: #ee5566;
+            font-weight: 100;
+            position: relative;
+        }
+
+        .footer-column h3::before {
+            content: '';
+            display: block;
+            width: 100%;
+            height: 1px;
+            background: #fff;
+            position: absolute;
+            top: -20px;
+            left: 0;
+        }
+
+        .footer-column ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .footer-column ul li {
+            margin: 10px 0;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            font-weight: 100;
+        }
+
+        .footer-column ul li a {
+            color: #fff;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+        }
+
+        .footer-column ul li a:hover {
+            color: #ee5566;
+        }
+
+        .footer-column ul li a:hover::before {
+            background-color: #ee5566;
+        }
+
+        .footer-column ul li::before {
+            content: '';
+            display: inline-block;
+            width: 9.65px;
+            height: 9.65px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            margin-right: 8px;
+        }
+
+        .footer-column ul+h3 {
+            margin-top: 40px;
+        }
+
+        .products-column,
+        .resources-column,
+        .company-column,
+        .support-column,
+        .features-column {
+            flex: 1;
+            min-width: 200px;
+            margin: 0 20px;
+        }
+
+        .products-column h3,
+        .resources-column h3,
+        .company-column h3,
+        .support-column h3,
+        .features-column h3 {
+            border-bottom: 1px solid #fff;
+            padding-bottom: 10px;
+            margin: 20px 0;
+            font-size: 20px;
+            color: #ee5566;
+            font-weight: 100;
+            position: relative;
+        }
+
+        .products-column ul li,
+        .resources-column ul li,
+        .company-column ul li,
+        .support-column ul li,
+        .features-column ul li {
+            margin: 10px 0;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            font-weight: 100;
+        }
+
+        .products-column ul li a,
+        .resources-column ul li a,
+        .company-column ul li a,
+        .support-column ul li a,
+        .features-column ul li a {
+            color: #fff;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+        }
+
+        .products-column ul li a:hover,
+        .resources-column ul li a:hover,
+        .company-column ul li a:hover,
+        .support-column ul li a:hover,
+        .features-column ul li a:hover {
+            color: #ee5566;
+        }
+
+        .products-column ul li a:hover::before,
+        .resources-column ul li a:hover::before,
+        .company-column ul li a:hover::before,
+        .support-column ul li a:hover::before,
+        .features-column ul li a:hover::before {
+            background-color: #ee5566;
+        }
+
+        .support-column ul li.phone::before {
+            background-image: url({{ url_for('static', filename='phone.webp')
+        }
+        });
+        }
+
+        .support-column ul li.address::before {
+            background-image: url({{ url_for('static', filename='loaction.webp')
+        }
+        });
+        }
+
+        .support-column ul li.office::before {
+            background-image: url({{ url_for('static', filename='loaction.webp')
+        }
+        });
+        }
+
+        .support-column ul li.email::before {
+            background-image: url({{ url_for('static', filename='mail.webp')
+        }
+        });
+        }
+
+        .content-spacing {
+            margin-top: 10px;
+        }
+
+        .feature-item h4,
+        .resources-item h4 {
+            margin-bottom: 10px;
+        }
+
+        .feature-item p,
+        .resources-item p {
+            margin-top: 0;
+        }
+
+        .divider {
+            width: 30%;
+            height: 4px;
+            background-color: #ee5566;
+            margin: 70px 0;
+            border-radius: 100%;
+        }
+
+        @media (max-width: 768px) {
+            .menu {
+                display: none;
+                flex-direction: column;
+                align-items: flex-start;
+                width: 100%;
+                background-color: #000;
+                position: absolute;
+                top: 60px;
+                left: 0;
+                padding: 10px;
+            }
+
+            .menu.show {
+                display: flex;
+            }
+
+            .menu li {
+                margin: 10px 0;
+            }
+
+            .menu li a {
+                font-size: 16px;
+            }
+
+            .hamburger {
+                display: block;
+                cursor: pointer;
+                padding: 10px;
+                font-size: 24px;
+                color: #fff;
+            }
+
+            .hamburger:hover {
+                color: #ee5566;
+            }
+
+            .dropdown .dropdown-content,
+            .dropdown .dropdown-content1 {
+                display: none;
+                flex-direction: column;
+                width: 100%;
+                background-color: #222;
+                padding: 10px;
+                box-shadow: 0 4px 8px rgba(0, 0, 0, .5);
+                border-radius: 10px;
+                position: relative;
+                top: 0;
+                left: 0;
+                transform: none;
+                margin-top: 10px;
+            }
+
+            .dropdown-content.show,
+            .dropdown-content1.show {
+                display: flex;
+            }
+
+            .dropdown:hover .dropdown-content,
+            .dropdown:hover .dropdown-content1,
+            .dropdown .dropdown-content:hover,
+            .dropdown .dropdown-content1:hover {
+                display: none;
+            }
+
+            .dropdown .dropdown-content.show {
+                display: block;
+            }
+
+            .dropdown .dropdown-content1.show {
+                display: block;
+            }
+
+            .dropdown .dropdown-content a,
+            .dropdown .dropdown-content1 a {
+                display: block;
+                padding: 10px;
+                border-bottom: 1px solid #444;
+                color: #fff;
+                text-decoration: none;
+            }
+
+            .dropdown .dropdown-content a:hover,
+            .dropdown .dropdown-content1 a:hover {
+                background-color: #444;
+            }
+
+            .dropdown-content {
+                width: 100%;
+                padding: 0;
+                box-shadow: none;
+            }
+
+            .dropdown-content1 {
+                width: 100%;
+                padding: 0;
+                box-shadow: none;
+            }
+
+            #navbar .menu {
+                display: none;
+                flex-direction: column;
+                align-items: flex-start;
+                width: 100%;
+                background-color: #000;
+                position: absolute;
+                top: 60px;
+                left: 0;
+                padding: 10px;
+            }
+
+            #navbar .menu li {
+                margin: 10px 0;
+            }
+
+            #navbar .menu li a {
+                font-size: 16px;
+            }
+
+            #navbar .menu.show {
+                display: flex;
+            }
+
+            #navbar .hamburger {
+                display: block;
+                cursor: pointer;
+                padding: 10px;
+                font-size: 24px;
+                color: #fff;
+            }
+
+            #navbar .hamburger:hover {
+                color: #ee5566;
+            }
+
+            footer {
+                flex-direction: column;
+                align-items: center;
+                padding: 20px;
+            }
+
+            .footer-column {
+                margin: 10px 0;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .footer-column h3 {
+                font-size: 20px;
+            }
+        }
+
+
+        .header {
+            background-color: #ffffff;
+            color: rgb(0, 0, 0);
+            padding: 10px 0;
+            text-align: center;
+        }
+
+        .main {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            font-family: 'Roboto', sans-serif;
+            margin: 100px 0 0 0;
+            padding: 0;
+            background-color: #f4f4f9;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            width: 100%;
+        }
+
+        @media(min-width: 768px) {
+            .main {
+                flex-direction: row;
+
+            }
+        }
+
+        .sidebar {
+            flex: 1 1 30%;
+            padding: 20px;
+            background: white;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            margin: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            color: #000;
+        }
+
+        .map-container {
+            flex: 1 1 70%;
+            position: relative;
+            margin: 20px;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        #map {
+            height: 100%;
+            width: 100%;
+        }
+
+        .color-picker,
+        .search-ticket {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        label {
+            font-weight: bold;
+        }
+
+        button,
+        input[type="submit"] {
+            background-color: #ee5566;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: background-color 0.3s ease;
+        }
+
+        button:hover,
+        input[type="submit"]:hover {
+            background-color: #cc4455;
+        }
+
+        input[type="file"],
+        input[type="color"],
+        input[type="text"] {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            width: 80%;
+        }
+
+        .loader-container {
+            display: none;
+            justify-content: center;
+            align-items: center;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.8);
+            z-index: 1000;
+        }
+
+        .loader {
+            width: 100px;
+            height: 100px;
+        }
+
+        .blurred {
+            filter: blur(5px);
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .divider {
+            width: 30%;
+            height: 4px;
+            background-color: #ee5566;
+            margin: 70px 0;
+        }
+    </style>
+</head>
+
+<body>
+    <nav>
+        <div class="navbar">
+            <i class='bx bx-menu' onclick="toggleMenu()"></i>
+            <div class="logo">
+                <a href="#"><img src="{{ url_for('static', filename='zenfire.webp') }}" alt=""></a>
+            </div>
+            <div class="nav-links">
+                <div class="sidebar-logo">
+                    <span class="logo-name">ZenFire</span>
+                    <i class='bx bx-x' onclick="toggleMenu()"></i>
+                </div>
+                <ul class="links">
+                    <li><a href="#">HOME</a></li>
+                    <li>
+                        <a href="#">Features <i class='bx bxs-chevron-down htmlcss-arrow arrow'
+                                onclick="toggleDropdown(this)"></i></a>
+                        <ul class="htmlCss-sub-menu sub-menu">
+                            <div class="tomake">
+                                <div class="vertical-section">
+                                    <div class="horizontal-group">
+                                        <div class="icon"><img
+                                                src="{{ url_for('static', filename='all_features.webp') }}" alt="Icon">
+                                        </div>
+                                        <div>
+                                            <h4><a href="#">All Features</a></h4>
+                                            <p>Access a comprehensive range of tools and functionalities for your
+                                                business needs.</p>
+                                        </div>
+                                    </div>
+                                    <div class="horizontal-group">
+                                        <div class="icon"><img src="{{ url_for('static', filename='scheduling.webp') }}"
+                                                alt="Icon"></div>
+                                        <div>
+                                            <h4><a href="#">Scheduling & Dispatching</a></h4>
+                                            <p>Efficiently schedule and dispatch your service appointments.</p>
+                                        </div>
+                                    </div>
+                                    <div class="horizontal-group">
+                                        <div class="icon"><img src="{{ url_for('static', filename='mobile_app.webp') }}"
+                                                alt="Icon"></div>
+                                        <div>
+                                            <h4><a href="#">Mobile App</a></h4>
+                                            <p>Access your business tools and features on the go with user-friendly
+                                                mobile apps.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="vertical-section">
+                                    <div class="horizontal-group">
+                                        <div class="icon"><img
+                                                src="{{ url_for('static', filename='call_booking.webp') }}" alt="Icon">
+                                        </div>
+                                        <div>
+                                            <h4><a href="#">Call Booking</a></h4>
+                                            <p>Streamline appointment booking and scheduling for your services.</p>
+                                        </div>
+                                    </div>
+                                    <div class="horizontal-group">
+                                        <div class="icon"><img src="{{ url_for('static', filename='invoicing.webp') }}"
+                                                alt="Icon"></div>
+                                        <div>
+                                            <h4><a href="#">Invoicing</a></h4>
+                                            <p>Simplify your billing process and create professional invoices for your
+                                                business.</p>
+                                        </div>
+                                    </div>
+                                    <div class="horizontal-group">
+                                        <div class="icon"><img src="{{ url_for('static', filename='payments.webp') }}"
+                                                alt="Icon"></div>
+                                        <div>
+                                            <h4><a href="#">Payments</a></h4>
+                                            <p>Accept secure and convenient payments from your customers.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="vertical-section">
+                                    <div class="horizontal-group">
+                                        <div class="icon"><img src="{{ url_for('static', filename='Checklist.webp') }}"
+                                                alt="Icon"></div>
+                                        <div>
+                                            <h4><a href="#">Checklist</a></h4>
+                                            <p>Create and manage checklists to ensure thorough completion of tasks and
+                                                services.</p>
+                                        </div>
+                                    </div>
+                                    <div class="horizontal-group">
+                                        <div class="icon"><img src="{{ url_for('static', filename='reporting.webp') }}"
+                                                alt="Icon"></div>
+                                        <div>
+                                            <h4><a href="#">Reporting</a></h4>
+                                            <p>Gain valuable insights into your business performance with detailed
+                                                reports and analytics.</p>
+                                        </div>
+                                    </div>
+                                    <div class="horizontal-group">
+                                        <div class="icon"><img
+                                                src="{{ url_for('static', filename='recurring_inspections.webp') }}"
+                                                alt="Icon">
+                                        </div>
+                                        <div>
+                                            <h4><a href="#">Recurring Inspection</a></h4>
+                                            <p>Easily manage and schedule recurring inspections for your clients.</p>
+                                        </div>
+                                    </div>
+                                    <div class="horizontal-group">
+                                        <div class="icon"><img src="{{ url_for('static', filename='quickbooks.webp') }}"
+                                                alt="Icon"></div>
+                                        <div>
+                                            <h4><a href="#">QuickBook</a></h4>
+                                            <p>Seamlessly integrate your account with QuickBooks for efficient
+                                                accounting.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </ul>
+                    </li>
+                    <li>
+                        <a href="#">Resources <i class='bx bxs-chevron-down js-arrow arrow'
+                                onclick="toggleDropdown(this)"></i></a>
+                        <ul class="js-sub-menu sub-menu">
+                            <div class="tomake">
+                                <div class="vertical-section">
+                                    <div class="horizontal-group">
+                                        <div class="icon"><img src="{{ url_for('static', filename='Blogs.webp') }}"
+                                                alt="Icon"></div>
+                                        <div>
+                                            <h4><a href="#">Blogs</a></h4>
+                                            <p>Read our latest blogs on various topics.</p>
+                                        </div>
+                                    </div>
+                                    <div class="horizontal-group">
+                                        <div class="icon"><img src="{{ url_for('static', filename='Case_study.webp') }}"
+                                                alt="Icon"></div>
+                                        <div>
+                                            <h4><a href="#">Case Studies</a></h4>
+                                            <p>Explore our case studies for in-depth insights.</p>
+                                        </div>
+                                    </div>
+                                    <div class="horizontal-group">
+                                        <div class="icon"><img src="{{ url_for('static', filename='Webinar.webp') }}"
+                                                alt="Icon"></div>
+                                        <div>
+                                            <h4><a href="#">Webinars</a></h4>
+                                            <p>Join our informative webinars.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="vertical-section">
+                                    <div class="horizontal-group">
+                                        <div class="icon"><img src="{{ url_for('static', filename='tools.webp') }}"
+                                                alt="Icon"></div>
+                                        <div>
+                                            <h4><a href="#">Free Tools</a></h4>
+                                            <p>Access our free tools to enhance your business.</p>
+                                        </div>
+                                    </div>
+                                    <div class="horizontal-group">
+                                        <div class="icon"><img src="{{ url_for('static', filename='podcast.webp') }}"
+                                                alt="Icon"></div>
+                                        <div>
+                                            <h4><a href="#">Podcast</a></h4>
+                                            <p>Listen to our podcast series.</p>
+                                        </div>
+                                    </div>
+                                    <div class="horizontal-group">
+                                        <div class="icon"><img src="{{ url_for('static', filename='templates.webp') }}"
+                                                alt="Icon"></div>
+                                        <div>
+                                            <h4><a href="#">Templates</a></h4>
+                                            <p>Download useful templates for your work.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="vertical-section">
+                                    <div class="horizontal-group">
+                                        <div class="icon"><img src="./static/Checklist.webp" alt="Icon"></div>
+                                        <div>
+                                            <h4><a href="#">Checklists</a></h4>
+                                            <p>Utilize our checklists to stay organized.</p>
+                                        </div>
+                                    </div>
+                                    <div class="horizontal-group">
+                                        <div class="icon"><img src="{{ url_for('static', filename='Surveys.webp') }}"
+                                                alt="Icon"></div>
+                                        <div>
+                                            <h4><a href="#">Surveys/Insights</a></h4>
+                                            <p>Learn about NFPA guidelines and standards.</p>
+                                        </div>
+                                    </div>
+                                    <div class="horizontal-group">
+                                        <div class="icon"><img src="{{ url_for('static', filename='podcast.webp') }}"
+                                                alt="Icon"></div>
+                                        <div>
+                                            <h4><a href="#">Podcast</a></h4>
+                                            <p>Access our glossary for quick references.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </ul>
+                    </li>
+                    <li><a href="#">About Us</a></li>
+                    <li><a href="#">Contact Us</a></li>
+                </ul>
+            </div>
+            <div class="search-box">
+                <a href="https://app.zentrades.pro/login" target="_blank">
+                    <button class="book-demo-btn">Log IN</button>
+                </a>
+
+
+            </div>
+        </div>
+    </nav>
+    <div class="main">
+        <div class="sidebar">
+            <div class="header">
+                <h1>Welcome to My CTDD Map</h1>
+            </div>
+            <div id="legend"
+                style="position: absolute; bottom: 30px; left: 10px; background: white; padding: 10px; border-radius: 5px;">
+                <h3>Legend</h3>
+                <ul id="legend-list" style="list-style-type: none; padding-left: 0;"></ul>
+            </div>
+
+            <form id="upload-form" action="/process_csv" method="post" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="file">Upload your CSV file:</label>
+                    <input type="file" id="file" name="file" accept=".csv" required>
+                    <input type="submit" value="Upload">
+                </div>
+            </form>
+
+            <div class="color-picker form-group">
+                <label for="marker-color">Select Marker Color:</label>
+                <input type="color" id="marker-color" name="marker-color" value="#0000FF">
+                <button id="apply-color">Apply Color</button>
+            </div>
+
+            <div class="search-ticket form-group">
+                <label for="ticket-search">Search by Ticket Number:</label>
+                <input type="text" id="ticket-search" placeholder="Enter ticket number">
+                <button id="search-ticket">Search</button>
+            </div>
+        </div>
+
+        <div class="map-container" id="map-container">
+            <div id="map"></div>
+            <div class="loader-container" id="loader-container">
+                <img src="{{ url_for('static', filename='loader.gif') }}" alt="Loading..." class="loader">
+            </div>
+        </div>
+    </div>
+    <div class="divider"></div>
+    <footer>
+        <div class="contact-info">
+            <div class="contact-item">
+                <div class="line"></div>
+                <h4>CALL</h4>
+                <div class="line"></div>
+                <p>(206) 456-8988</p>
+                <div class="line"></div>
+            </div>
+            <div class="contact-item">
+                <h4>EMAIL</h4>
+                <div class="line"></div>
+                <p>hello@zentrades.pro</p>
+                <div class="line"></div>
+            </div>
+            <div class="recognition">
+                <p>Recognized and Praised by Field Service Businesses Nationwide</p>
+                <p class="stars">★★★★★</p>
+            </div>
+            <div class="logo">
+                <img src="{{ url_for('static', filename='zenfire.webp') }}" alt="ZenTrades Logo">
+            </div>
+        </div>
+        <div class="products-column footer-column">
+            <h3>FIRE VERTICALS</h3>
+            <ul>
+                <li class="products"><a href="https://zentrades.pro/zenfire/blog/fire-alarm-system">Fire Alarms</a></li>
+                <li class="products"><a href="#">Fire Sprinklers</a></li>
+                <li class="products"><a href="#">Fire Extinguidhers</a></li>
+                <li class="products"><a href="#">Fire Pump</a></li>
+                <li class="products"><a href="https://zentrades.pro/zenfire/blog/emergency-lighting">Emerhency
+                        Lights</a></li>
+                <li class="products"><a href="#">Fire Door</a></li>
+                <li class="products"><a href="#">Kitchen Hood</a></li>
+                <li class="products"><a href="#">Secuirtyh Systems</a></li>
+            </ul>
+            <h3>RESOURCES</h3>
+            <ul>
+                <li class="resources"><a href="https://zentrades.pro/zenfire/blog/">Blogs</a></li>
+                <li class="resources"><a href="#">Case Studies</a></li>
+                <li class="resources"><a href="#">Webinars</a></li>
+                <li class="resources"><a href="#">Free Tools</a></li>
+                <li class="resources"><a href="#">Podcast</a></li>
+                <li class="resources"><a href="#">Templates</a></li>
+                <li class="resources"><a href="#">Checklists</a></li>
+                <li class="resources"><a href="#">NFPA</a></li>
+                <li class="resources"><a href="#">Glossary</a></li>
+                <li class="resources"><a href="#">Community</a></li>
+                <li class="resources"><a href="#">Forms</a></li>
+            </ul>
+        </div>
+        <div class="company-column footer-column">
+            <h3>COMPANY</h3>
+            <ul>
+                <li class="company"><a href="https://zentrades.pro/zenfire/about-us">About Us</a></li>
+                <li class="company"><a href="https://zentrades.pro/zenfire/contact-us">Contact Us</a></li>
+                <li class="company"><a href="https://zentrades.pro/privacy-policy">Privacy Policy</a></li>
+                <li class="company"><a href="https://zentrades.pro/terms-of-use">Terms Of Use</a></li>
+                <li class="company"><a href="https://zentrades.pro/referral">Referral Program</a></li>
+                <li></li>
+                <li></li>
+                <li></li>
+                <li></li>
+            </ul>
+            <h3>SUPPORT AND SERVICES</h3>
+            <ul>
+                <li class="support phone"><a href="#">(206) 456-8988</a></li>
+                <li class="support address"><a href="#">236 W 27th st Floor 12, New York, NY 10001, United States</a>
+                </li>
+                <li class="support office"><a href="#">A-302, Nyati Tech Park, New Kalyani Nagar, Wadgaon Sheri,
+                        Pune-411014</a></li>
+                <li class="support email"><a href="#">hello@zentrades.pro</a></li>
+            </ul>
+        </div>
+        <div class="features-column footer-column">
+            <h3>FEATURES</h3>
+            <ul>
+                <li class="features"><a href="#">Call Booking</a></li>
+                <li class="features"><a href="#">Configurable Forms And Deficiency Reports</a></li>
+                <li class="features"><a href="#">Estimating And Invoicing</a></li>
+                <li class="features"><a href="#">QuickBooks Integration</a></li>
+                <li class="features"><a href="#">Scheduling And Dispatching</a></li>
+                <li class="features"><a href="#">Service Agreement</a></li>
+            </ul>
+        </div>
+    </footer>
+
+
+    <script src="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.js"></script>
+    <script>
+        mapboxgl.accessToken = '{{ mapbox_token }}';
+
+        // Initialize the map
+        var map = new mapboxgl.Map({
+            container: 'map', // ID of the map container
+            style: 'mapbox://styles/mapbox/streets-v11', // Map style
+            center: [0, 0], // Initial map center [lng, lat]
+            zoom: 2 // Initial zoom level
+        });
+
+        var markers = {};
+
+        function createMarker(color, coordinates, popupContent) {
+            var marker = new mapboxgl.Marker({
+                color: color
+            })
+                .setLngLat(coordinates)
+                .setPopup(new mapboxgl.Popup().setHTML(popupContent))
+                .addTo(map);
+            marker.getElement().addEventListener('click', function () {
+                // Set the global selected marker
+                window.selectedMarker = marker;
+                // Update the color picker to match the current marker color
+                document.getElementById('marker-color').value = color;
+            });
+
+            return marker;
+        }
+
+        document.getElementById('upload-form').onsubmit = function (event) {
+            event.preventDefault();
+            document.getElementById('loader-container').style.display = 'flex';
+            document.getElementById('map').classList.add('blurred');
+
+            var formData = new FormData(this);
+            fetch('/process_csv', {
+                method: 'POST',
+                body: formData
+            })
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('loader-container').style.display = 'none';
+                    document.getElementById('map').classList.remove('blurred');
+
+                    // Clear existing markers
+                    markers = {};
+
+                    data.locations.forEach(item => {
+                        var color = item.color;
+                        var coordinates = [item.longitude, item.latitude];
+                        var popupContent = `<b>Ticket Number:</b> ${item.ticket_number}<br><b>Customer:</b> ${item.customer}<br><b>Address:</b> ${item.address}<br><b>Description:</b> ${item.description}<br><b>Technician:</b> ${item.technician}`;
+
+                        var marker = createMarker(color, coordinates, popupContent);
+
+                        markers[item.ticket_number] = marker;
+                    });
+
+                    // Update the legend
+                    var legendList = document.getElementById('legend-list');
+                    legendList.innerHTML = ''; // Clear previous legend
+                    Object.keys(data.job_type_colors).forEach(jobType => {
+                        var color = data.job_type_colors[jobType];
+                        var legendItem = document.createElement('li');
+                        legendItem.innerHTML = `<span style="background-color: ${color}; width: 15px; height: 15px; display: inline-block; margin-right: 5px;"></span>${jobType}`;
+                        legendList.appendChild(legendItem);
+                    });
+
+                    if (data.locations.length > 0) {
+                        map.fitBounds(data.locations.map(item => [item.longitude, item.latitude]), { padding: 20 });
+                    }
+                })
+                .catch(error => {
+                    document.getElementById('loader-container').style.display = 'none';
+                    document.getElementById('map').classList.remove('blurred');
+                    console.error('Error:', error);
+                });
+        };
+
+
+        document.getElementById('apply-color').onclick = function () {
+            if (!window.selectedMarker) {
+                alert('Please select a marker first by clicking on it.');
+                return;
+            }
+
+            var color = document.getElementById('marker-color').value;
+
+            // Update the marker color by directly modifying the SVG fill attribute
+            var markerElement = window.selectedMarker.getElement();
+            var svg = markerElement.querySelector('svg');
+            if (svg) {
+                var path = svg.querySelector('path');
+                if (path) {
+                    path.setAttribute('fill', color);
+                }
+            }
+        };
+
+        document.getElementById('search-ticket').onclick = function () {
+            var searchValue = document.getElementById('ticket-search').value;
+            if (searchValue === '') {
+                Object.values(markers).forEach(marker => marker.getElement().style.display = 'block');
+            } else {
+                Object.keys(markers).forEach(ticketNumber => {
+                    if (ticketNumber === searchValue) {
+                        markers[ticketNumber].getElement().style.display = 'block';
+                        markers[ticketNumber].togglePopup();
+                    } else {
+                        markers[ticketNumber].getElement().style.display = 'none';
+                    }
+                });
+            }
+        };
+    </script>
+</body>
+
+</html>
